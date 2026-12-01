@@ -666,31 +666,52 @@ details p {
 
 .endpoint-guide {
   align-self: center;
-  display: inline-flex;
+  display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  margin: 2px auto;
-  padding: 6px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.65);
-  border-radius: 999px;
-  background: rgba(28, 37, 48, 0.88);
+  margin: 6px auto 0.5cm;
+  padding: 12px 22px;
+  max-width: min(calc(100vw - 28px), 410px);
+  width: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 28px;
+  background: rgba(28, 37, 48, 0.9);
   color: var(--surface);
-  font-size: 0.78rem;
+  font-size: 0.84rem;
   font-weight: 700;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  line-height: 1.5;
+  text-align: center;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+.endpoint-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.endpoint-subnote {
+  font-size: 0.8rem;
+  font-style: italic;
+  font-weight: 500;
+  color: rgba(245, 246, 247, 0.82);
+  letter-spacing: 0.02em;
 }
 
 .endpoint-guide b {
   display: inline-grid;
   place-items: center;
-  width: 20px;
-  height: 20px;
-  margin: 0 2px;
+  width: 22px;
+  height: 22px;
+  margin: 0 3px;
   border-radius: 50%;
   background: var(--start-bg);
   color: var(--start-ink);
-  font-size: 0.74rem;
+  font-size: 0.75rem;
 }
 
 .endpoint-guide span:last-child b {
@@ -699,7 +720,7 @@ details p {
 }
 
 .guide-arrow {
-  opacity: 0.75;
+  opacity: 0.8;
 }
 
 /* Grid & Tiles */
@@ -713,13 +734,11 @@ details p {
 }
 
 .scene > #grid {
-  position: absolute !important;
-  left: 50%;
-  top: 51%;
-  transform: translate(-50%, -50%);
+  position: static !important;
+  transform: none;
   width: min(calc(100vw - 28px), 410px);
-  max-height: calc(100dvh - 245px);
-  margin: 0;
+  max-height: calc(100dvh - 310px);
+  margin: 0 auto auto;
 }
 
 .block {
