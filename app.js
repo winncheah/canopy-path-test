@@ -10,6 +10,17 @@ let mode='all',timerHandle=null,lastTick=0,lastPersist=0,levelRendered=false,pau
 const transitionTimers=new Map();let transitionTimersPaused=false;
 function syncPauseButton(){const timedMissionSlide=!$('#conditionSlides').classList.contains('hidden')&&['first-level','level'].includes(conditionSlidePurpose);const visible=!game.classList.contains('hidden')||!$('#practiceScreen').classList.contains('hidden')||timedMissionSlide;$('#pauseGame').classList.toggle('hidden',!visible)}
 function preloadIntroSlides(){for(const src of GUIDE_SLIDES){const image=new Image();image.src=src}}
+
+// 【新增】预加载所有环境背景图，解决第一关背景延迟出现的问题
+function preloadSceneImages() {
+  const currentCondition = condition || 'green';
+  const paths = Object.values(STUDY_CONFIG.stimulusPairs).map(pair => pair[currentCondition]).filter(Boolean);
+  paths.forEach(path => {
+    const img = new Image();
+    img.src = path;
+  });
+}
+
 new MutationObserver(syncPauseButton).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
 syncPauseButton();
 const now=()=>performance.now(),key=(r,c)=>`${r},${c}`,LEVEL_BLOCK_MS=3*60*1000,LEVELS_6_10_BLOCK_MS=2*60*1000,DAYS=STUDY_CONFIG.targetDays,GUIDE_SLIDES=['assets/tutorial/intro-01.gif','assets/tutorial/intro-02.gif','assets/tutorial/intro-03.gif','assets/tutorial/intro-04.gif'],CONDITION_GUIDE_SLIDES={'green-green':['assets/condition-intros/green-intro-01.gif','assets/condition-intros/green-intro-02.gif','assets/condition-intros/green-level-01.gif','assets/condition-intros/green-start.gif'],'nongreen-nongreen':['assets/condition-intros/grey-intro-01.gif','assets/condition-intros/grey-intro-02.gif','assets/condition-intros/grey-level-01.gif','assets/condition-intros/grey-start.gif'],'green-nongreen':['assets/condition-intros/grey-intro-01.gif','assets/condition-intros/grey-intro-02.gif','assets/condition-intros/cross-green-path-city-story.gif','assets/condition-intros/green-start.gif'],'nongreen-green':['assets/condition-intros/green-intro-01.gif','assets/condition-intros/green-intro-02.gif','assets/condition-intros/cross-city-path-green-story.gif','assets/condition-intros/grey-start.gif']},CONDITION_STORY_DIRS={'green-green':'green-green','nongreen-nongreen':'nongreen-nongreen','green-nongreen':'nongreen-nongreen','nongreen-green':'nongreen-green'},PUZZLE_START_SLIDES={'green-green':'assets/condition-intros/green-start.gif','nongreen-nongreen':'assets/condition-intros/grey-start.gif','green-nongreen':'assets/condition-intros/green-start.gif','nongreen-green':'assets/condition-intros/grey-start.gif'},PRACTICE_LEVELS=[{width:2,height:2,path:[[0,0],[0,1],[1,1],[1,0]]},{width:3,height:2,path:[[0,0],[0,1],[0,2],[1,2],[1,1],[1,0]]}];
@@ -67,6 +78,10 @@ function start(){
   dailyUsedMs=dailyState.daily_used_ms[todayKey]||0;results=dailyState.results;events=dailyState.events;stageDurations=Array.isArray(dailyState.stage_results)?dailyState.stage_results:[];totalActiveMs=dailyState.total_active_ms||0;totalPausedMs=dailyState.total_paused_ms||0;levelIndex=Math.max(0,Math.min(Number(dailyState.next_level)||0,LEVELS.length+dailyState.bonus_order.length));levelElapsedMs=dailyState.level_elapsed_ms||0;firstFiveElapsedMs=dailyState.first_five_elapsed_ms||0;stageMainIndex=Number.isInteger(dailyState.stage_main_index)?dailyState.stage_main_index:Math.min(levelIndex,LEVELS.length-1);stageElapsedMs=Number.isFinite(dailyState.stage_elapsed_ms)?dailyState.stage_elapsed_ms:(levelIndex<5?firstFiveElapsedMs:levelElapsedMs);activeLevels=gameLevels(dailyState.bonus_order);bonusIntroShown=Boolean(dailyState.bonus_intro_shown);dailyState.progress_version='timed-stage-bonus-v2';dailyState.visit_count=(dailyState.visit_count||0)+1;
   skipSeenBonusLevels();
  }else{condition=assign();storyCondition=assignStoryCondition();activeLevels=gameLevels();levelIndex=0;stageMainIndex=0;stageElapsedMs=0;stageDurations=[];results=[];events=[];totalActiveMs=0;totalPausedMs=0;levelElapsedMs=0;firstFiveElapsedMs=0;dailyUsedMs=0;dayNumber=1;bonusIntroShown=false}
+ 
+ // 【新增】在开始渲染前调用预加载函数，确保背景图片提前缓存
+ preloadSceneImages();
+
  if(levelIndex>=activeLevels.length){if(mode==='daily'&&['completed_early','completed_in_window','completed_after_window'].includes(dailyState.status)){showNotice('Study complete','All available levels have already been reached.');return}finishStudy();return}
  session=crypto.randomUUID?.()||`${Date.now()}-${Math.random()}`;sessionStartedAt=new Date();pauseStartedAt=null;active=false;lastPersist=now();setup.classList.add('hidden');finish.classList.add('hidden');game.classList.remove('hidden');syncPauseButton();applyBrightness();updateConditionLabel();$('#conditionTag').disabled=!researcherControlsEnabled;$('#researcherToolsToggle').classList.toggle('hidden',!researcherControlsEnabled);$('#researcherToolsPanel').classList.add('hidden');$('#researcherToolsToggle').setAttribute('aria-expanded','false');
  if(mode==='daily')dailyState.sessions.push({session_id:session,utc_date:todayKey,started_at:new Date().toISOString(),visit_number:dailyState.visit_count,consent_version:'participant-info-consent-v2-draft',consent_confirmed_at:consentTimestamp,phone_brightness_confirmed:true,phone_brightness_range_percent:'60-80'});
