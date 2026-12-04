@@ -11,7 +11,7 @@ const transitionTimers=new Map();let transitionTimersPaused=false;
 function syncPauseButton(){const timedMissionSlide=!$('#conditionSlides').classList.contains('hidden')&&['first-level','level'].includes(conditionSlidePurpose);const visible=!game.classList.contains('hidden')||!$('#practiceScreen').classList.contains('hidden')||timedMissionSlide;$('#pauseGame').classList.toggle('hidden',!visible)}
 function preloadIntroSlides(){for(const src of GUIDE_SLIDES){const image=new Image();image.src=src}}
 
-// 【新增】预加载所有环境背景图，解决第一关背景延迟出现的问题
+// Preload all environment background images to eliminate the first-level loading delay
 function preloadSceneImages() {
   const currentCondition = condition || 'green';
   const paths = Object.values(STUDY_CONFIG.stimulusPairs).map(pair => pair[currentCondition]).filter(Boolean);
@@ -79,7 +79,7 @@ function start(){
   skipSeenBonusLevels();
  }else{condition=assign();storyCondition=assignStoryCondition();activeLevels=gameLevels();levelIndex=0;stageMainIndex=0;stageElapsedMs=0;stageDurations=[];results=[];events=[];totalActiveMs=0;totalPausedMs=0;levelElapsedMs=0;firstFiveElapsedMs=0;dailyUsedMs=0;dayNumber=1;bonusIntroShown=false}
  
- // 【新增】在开始渲染前调用预加载函数，确保背景图片提前缓存
+ // Call the preload function before rendering starts to cache background images
  preloadSceneImages();
 
  if(levelIndex>=activeLevels.length){if(mode==='daily'&&['completed_early','completed_in_window','completed_after_window'].includes(dailyState.status)){showNotice('Study complete','All available levels have already been reached.');return}finishStudy();return}
