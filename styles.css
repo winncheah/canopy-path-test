@@ -666,52 +666,41 @@ details p {
 
 .endpoint-guide {
   align-self: center;
-  display: flex;
-  flex-direction: column;
+  display: inline-flex;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  margin: 6px auto 0.5cm;
-  padding: 12px 22px;
-  max-width: min(calc(100vw - 28px), 410px);
-  width: 100%;
+  margin: 4px auto 12px;
+  padding: 6px 14px;
+  max-width: calc(100vw - 24px);
+  width: fit-content;
   border: 1px solid rgba(255, 255, 255, 0.35);
-  border-radius: 28px;
-  background: rgba(28, 37, 48, 0.9);
+  border-radius: 999px;
+  background: rgba(28, 37, 48, 0.88);
   color: var(--surface);
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   font-weight: 700;
-  line-height: 1.5;
-  text-align: center;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
 }
 
-.endpoint-row {
+.endpoint-guide > span {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.endpoint-subnote {
-  font-size: 0.8rem;
-  font-style: italic;
-  font-weight: 500;
-  color: rgba(245, 246, 247, 0.82);
-  letter-spacing: 0.02em;
+  gap: 4px;
 }
 
 .endpoint-guide b {
   display: inline-grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
-  margin: 0 3px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   background: var(--start-bg);
   color: var(--start-ink);
-  font-size: 0.75rem;
+  font-size: 0.72rem;
 }
 
 .endpoint-guide span:last-child b {
